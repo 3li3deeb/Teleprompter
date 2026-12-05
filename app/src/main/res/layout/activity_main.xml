@@ -1,90 +1,161 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#121212"
-    android:orientation="vertical"
-    android:padding="20dp">
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:gravity="center"
-        android:text="المُلقّن الآلي (Teleprompter)"
-        android:textColor="#E0B020"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-
-    <EditText
-        android:id="@+id/etScript"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="#1E1E1E"
-        android:gravity="top|start"
-        android:hint="اكتب أو الصق النص هنا..."
-        android:inputType="textMultiLine"
-        android:padding="16dp"
-        android:textColor="#FFFFFF"
-        android:textColorHint="#888888"
-        android:textSize="18sp" />
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="سرعة التمرير: "
-            android:textColor="#CCCCCC"
+            android:layout_marginBottom="10dp"
+            android:gravity="center"
+            android:text="المُلقّن الآلي الاحترافي"
+            android:textColor="#E0B020"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etScript"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:background="#1E1E1E"
+            android:gravity="top|start"
+            android:hint="اكتب أو الصق النص هنا..."
+            android:inputType="textMultiLine"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
             android:textSize="16sp" />
 
-        <SeekBar
-            android:id="@+id/seekSpeed"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:max="10"
-            android:progress="3" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
+        <!-- صندوق المعاينة المباشرة -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="حجم الخط: "
-            android:textColor="#CCCCCC"
-            android:textSize="16sp" />
+            android:layout_marginTop="12dp"
+            android:text="معاينة مباشرة للسرعة والخط والشفافية:"
+            android:textColor="#E0B020"
+            android:textSize="13sp" />
 
-        <SeekBar
-            android:id="@+id/seekFontSize"
-            android:layout_width="0dp"
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginTop="4dp"
+            android:background="#3A4A30">
+
+            <ScrollView
+                android:id="@+id/previewScrollView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#B3000000"
+                android:padding="8dp"
+                android:scrollbars="none">
+
+                <TextView
+                    android:id="@+id/tvPreviewText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:lineSpacingExtra="6dp"
+                    android:paddingVertical="30dp"
+                    android:text="هذا نص تجريبي لمعاينة سرعة التمرير وحجم الخط ودرجة الشفافية قبل بدء التصوير..."
+                    android:textColor="#FFFFFF"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+            </ScrollView>
+        </FrameLayout>
+
+        <!-- التحكم بالسرعة -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:max="40"
-            android:progress="22" />
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvSpeedLabel"
+                android:layout_width="115dp"
+                android:layout_height="wrap_content"
+                android:text="السرعة: 4"
+                android:textColor="#CCCCCC"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/seekSpeed"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="14"
+                android:progress="3" />
+        </LinearLayout>
+
+        <!-- التحكم بحجم الخط -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvFontLabel"
+                android:layout_width="115dp"
+                android:layout_height="wrap_content"
+                android:text="حجم الخط: 22"
+                android:textColor="#CCCCCC"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/seekFontSize"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="36"
+                android:progress="8" />
+        </LinearLayout>
+
+        <!-- التحكم بالشفافية -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvOpacityLabel"
+                android:layout_width="115dp"
+                android:layout_height="wrap_content"
+                android:text="الشفافية: 70%"
+                android:textColor="#CCCCCC"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/seekOpacity"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="70" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnStart"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="18dp"
+            android:backgroundTint="#3B5323"
+            android:text="تشغيل النافذة العائمة فوق الكاميرا"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
     </LinearLayout>
-
-    <Button
-        android:id="@+id/btnStart"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginTop="20dp"
-        android:backgroundTint="#3B5323"
-        android:text="تشغيل النافذة العائمة فوق الكاميرا"
-        android:textColor="#FFFFFF"
-        android:textSize="17sp"
-        android:textStyle="bold" />
-
-</LinearLayout>
+</ScrollView>
