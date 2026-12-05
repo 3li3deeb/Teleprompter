@@ -5,11 +5,13 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -25,9 +27,9 @@ public class FloatingService extends Service {
     private WindowManager windowManager;
     private View floatingView;
     private ScrollView scrollView;
-    private Handler scrollHandler = new Handler(Looper.getMainLooper());
+    private final Handler scrollHandler = new Handler(Looper.getMainLooper());
     private boolean isScrolling = true;
-    private int scrollSpeed = 3;
+    private int scrollSpeed = 4;
 
     private final Runnable scrollRunnable = new Runnable() {
         @Override
@@ -72,22 +74,35 @@ public class FloatingService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null) {
             String text = intent.getStringExtra("SCRIPT_TEXT");
-            scrollSpeed = intent.getIntExtra("SCROLL_SPEED", 3);
+            scrollSpeed = intent.getIntExtra("SCROLL_SPEED", 4);
             int fontSize = intent.getIntExtra("FONT_SIZE", 22);
+            int opacityPercent = intent.getIntExtra("OPACITY_PERCENT", 70);
 
             if (floatingView == null) {
-                setupOverlay(text, fontSize);
+                setupOverlay(text, fontSize, opacityPercent);
             } else {
                 TextView tv = floatingView.findViewById(R.id.tvOverlayText);
+                View root = floatingView.findViewById(R.id.overlayRoot);
                 tv.setText(text);
                 tv.setTextSize(fontSize);
+                applyOpacity(root, opacityPercent);
                 scrollView.scrollTo(0, 0);
             }
         }
         return START_NOT_STICKY;
     }
 
-    private void setupOverlay(String text, int fontSize) {
+    private void applyOpacity(View root, int opacityPercent) {
+        int alpha = (int) ((opacityPercent / 100.0f) * 255);
+        root.setBackgroundColor(Color.argb(alpha, 0, 0, 0));
+    }
+
+    private int dpToPx(int dp) {
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        return Math.round(dp * metrics.density);
+    }
+
+    private void setupOverlay(String text, int fontSize, int opacityPercent) {
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         floatingView = LayoutInflater.from(this).inflate(R.layout.overlay_layout, null);
 
@@ -95,25 +110,32 @@ public class FloatingService extends Service {
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
 
+        int initialWidth = dpToPx(320);
+        int initialHeight = dpToPx(220);
+
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                initialWidth,
+                initialHeight,
                 layoutFlag,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT);
 
-        params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        params.y = 60;
+        params.gravity = Gravity.TOP | Gravity.START;
+        params.x = dpToPx(20);
+        params.y = dpToPx(50);
 
+        View overlayRoot = floatingView.findViewById(R.id.overlayRoot);
         TextView tvOverlayText = floatingView.findViewById(R.id.tvOverlayText);
         scrollView = floatingView.findViewById(R.id.scrollView);
         Button btnPlayPause = floatingView.findViewById(R.id.btnPlayPause);
         Button btnRestart = floatingView.findViewById(R.id.btnRestart);
         Button btnClose = floatingView.findViewById(R.id.btnClose);
         View dragBar = floatingView.findViewById(R.id.dragBar);
+        View resizeHandle = floatingView.findViewById(R.id.resizeHandle);
 
         tvOverlayText.setText(text);
         tvOverlayText.setTextSize(fontSize);
+        applyOpacity(overlayRoot, opacityPercent);
 
         btnPlayPause.setOnClickListener(v -> {
             isScrolling = !isScrolling;
@@ -128,7 +150,7 @@ public class FloatingService extends Service {
 
         btnClose.setOnClickListener(v -> stopSelf());
 
-        // إمكانية سحب النافذة ووضعها قرب عدسة الكاميرا
+        // سحب النافذة وتحريك مكانها
         dragBar.setOnTouchListener(new View.OnTouchListener() {
             private int initialX, initialY;
             private float initialTouchX, initialTouchY;
@@ -145,6 +167,34 @@ public class FloatingService extends Service {
                     case MotionEvent.ACTION_MOVE:
                         params.x = initialX + (int) (event.getRawX() - initialTouchX);
                         params.y = initialY + (int) (event.getRawY() - initialTouchY);
+                        windowManager.updateViewLayout(floatingView, params);
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        // تغيير حجم النافذة طولياً وعرضياً من مقبض الزاوية
+        resizeHandle.setOnTouchListener(new View.OnTouchListener() {
+            private int startWidth, startHeight;
+            private float startTouchX, startTouchY;
+            private final int minWidth = dpToPx(200);
+            private final int minHeight = dpToPx(130);
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        startWidth = params.width;
+                        startHeight = params.height;
+                        startTouchX = event.getRawX();
+                        startTouchY = event.getRawY();
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        int newWidth = startWidth + (int) (event.getRawX() - startTouchX);
+                        int newHeight = startHeight + (int) (event.getRawY() - startTouchY);
+                        params.width = Math.max(minWidth, newWidth);
+                        params.height = Math.max(minHeight, newHeight);
                         windowManager.updateViewLayout(floatingView, params);
                         return true;
                 }
